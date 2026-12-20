@@ -1,24 +1,23 @@
+"""Temperatures: the reading closest to zero; on a tie, the positive one wins. No readings: 0."""
+
 import sys
-import math
 
-# Auto-generated code below aims at helping you parse
-# the standard input according to the problem statement.
 
-list_temp = []
-sorted_list = []
-n = int(input()) 
+def closest_to_zero(temperatures):
+    if not temperatures:
+        return 0
+    # Sort key: distance to zero first, then prefer the positive value (-t is smaller for t > 0).
+    return min(temperatures, key=lambda t: (abs(t), -t))
 
-for i in input().split():
-    t = int(i)
-    list_temp.append(t)
-    
-if list_temp:
-    closest2zero = min(list_temp, key = abs)
 
-    if (-1) * closest2zero in list_temp:
-        closest2zero = abs(closest2zero)
+def main():
+    int(input())  # n, implied by the next line
+    try:
+        line = input()
+    except EOFError:  # n = 0 may come with no second line at all
+        line = ""
+    print(closest_to_zero([int(t) for t in line.split()]))
 
-    print(closest2zero)
-    
-else:
-    print(0)
+
+if __name__ == "__main__":
+    sys.exit(main())

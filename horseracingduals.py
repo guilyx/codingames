@@ -1,26 +1,23 @@
+"""Horse-racing Duals: the smallest strength difference between any two horses.
+
+Sort, then the closest pair is always two neighbours: O(n log n).
+"""
+
 import sys
-import math
+from itertools import pairwise
 
-# Auto-generated code below aims at helping you parse
-# the standard input according to the problem statement.
 
-pi = []
-diff = []
-n = int(input())
-diff_min = 10000000
+def closest_strengths(strengths):
+    """Smallest |a - b| over all pairs. Needs at least two horses."""
+    ordered = sorted(strengths)
+    return min(b - a for a, b in pairwise(ordered))
 
-for i in range(n):
-    pi.append(int(input()))
 
-pi.sort()
-former_puissance = 0
+def main():
+    n = int(input())
+    strengths = [int(input()) for _ in range(n)]
+    print(closest_strengths(strengths))
 
-for puissance in pi:
-    diff.append(abs(puissance - former_puissance))
-    former_puissance = puissance
-    
-diff_min = min(diff)
-print(diff_min)
-    
-# Write an action using print
-# To debug: print("Debug messages...", file=sys.stderr)
+
+if __name__ == "__main__":
+    sys.exit(main())

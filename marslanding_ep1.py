@@ -1,35 +1,29 @@
+"""Mars Lander, episode 1: land on flat ground straight below, gently enough.
+
+Rule from the puzzle's own hint: full thrust when falling at 40 m/s or faster, else none.
+"""
+
 import sys
-import math
 
-# Auto-generated code below aims at helping you parse
-# the standard input according to the problem statement.
-
-surface_n = int(input())  # the number of points used to draw the surface of Mars.
-for i in range(surface_n):
-    # land_x: X coordinate of a surface point. (0 to 6999)
-    # land_y: Y coordinate of a surface point. By linking all the points together in a sequential fashion, you form the surface of Mars.
-    land_x, land_y = [int(j) for j in input().split()]
-
-# game loop
-while True:
-    # h_speed: the horizontal speed (in m/s), can be negative.
-    # v_speed: the vertical speed (in m/s), can be negative.
-    # fuel: the quantity of remaining fuel in liters.
-    # rotate: the rotation angle in degrees (-90 to 90).
-    # power: the thrust power (0 to 4).
-    x, y, h_speed, v_speed, fuel, rotate, power = [int(i) for i in input().split()]
-
-    # Write an action using print
-    # To debug: print("Debug messages...", file=sys.stderr)
-    #If your vertical speed is less than or equal to -40 (shuttle falling too fast), then you need to slow your descent: outputting a thrust power of 4 will do this.
-    #If your vertical speed is greater than -40 (shuttle falling slowly enough), then you may let gravity take over and save fuel: outputting a thrust power of 0 will do this.
-
-    rotate = 0
-    if v_speed <= -40:
-        power = 4
-    elif v_speed > -40:
-        power = 0
+MAX_SAFE_FALL = -40  # m/s, vertical speed
 
 
-    # 2 integers: rotate power. rotate is the desired rotation angle (should be 0 for level 1), power is the desired thrust power (0 to 4).
-    print(0 , power)
+def thrust(v_speed):
+    """Thrust power (0..4) for the current vertical speed (negative = falling)."""
+    return 4 if v_speed <= MAX_SAFE_FALL else 0
+
+
+def main():
+    surface_n = int(input())
+    for _ in range(surface_n):
+        input()  # land_x land_y: the ground below is flat in episode 1, so unused
+    while True:
+        try:
+            _x, _y, _h_speed, v_speed, _fuel, _rotate, _power = (int(i) for i in input().split())
+        except EOFError:
+            return
+        print(0, thrust(v_speed))  # rotation stays 0 in episode 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
