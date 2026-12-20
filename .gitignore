@@ -1,10 +1,17 @@
 __pycache__/
 *.pyc
+.venv/
+*.egg-info/
 .pytest_cache/
 .ruff_cache/
-.venv/
+.mypy_cache/
+.hypothesis/
+dist/
+node_modules/
+web/dist/
 .vscode/
 # compiled C
-horseracingduals
+c/horse_racing_duals
+c/test_horse_racing_duals
 *.o
 *.out

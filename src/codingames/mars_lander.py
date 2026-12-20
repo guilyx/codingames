@@ -3,17 +3,15 @@
 Rule from the puzzle's own hint: full thrust when falling at 40 m/s or faster, else none.
 """
 
-import sys
-
 MAX_SAFE_FALL = -40  # m/s, vertical speed
 
 
-def thrust(v_speed):
+def thrust(v_speed: int) -> int:
     """Thrust power (0..4) for the current vertical speed (negative = falling)."""
     return 4 if v_speed <= MAX_SAFE_FALL else 0
 
 
-def main():
+def main() -> None:
     surface_n = int(input())
     for _ in range(surface_n):
         input()  # land_x land_y: the ground below is flat in episode 1, so unused
@@ -26,4 +24,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

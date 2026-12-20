@@ -1,16 +1,18 @@
 """The Descent: every turn, fire at the tallest mountain so the ship never crashes into it."""
 
-import sys
+from collections.abc import Sequence
 
 MOUNTAINS = 8
 
 
-def target_mountain(heights):
+def target_mountain(heights: Sequence[int]) -> int:
     """Index of the tallest mountain (the leftmost one on a tie)."""
+    if not heights:
+        raise ValueError("no mountains")
     return max(range(len(heights)), key=lambda i: (heights[i], -i))
 
 
-def main():
+def main() -> None:
     while True:
         try:
             heights = [int(input()) for _ in range(MOUNTAINS)]
@@ -20,4 +22,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

@@ -4,11 +4,19 @@ Thor can't read his own position back, so we track it ourselves.
 The map is 40 x 18; (0, 0) is the top-left corner, so "S" means y + 1.
 """
 
-import sys
+from typing import NamedTuple
+
+WIDTH, HEIGHT = 40, 18
 
 
-def next_move(light_x, light_y, thor_x, thor_y):
-    """One step towards the light. Returns (direction, new_x, new_y)."""
+class Move(NamedTuple):
+    direction: str  # N NE E SE S SW W NW, or "" when already on the light
+    x: int
+    y: int
+
+
+def next_move(light_x: int, light_y: int, thor_x: int, thor_y: int) -> Move:
+    """One step towards the light, and where Thor ends up."""
     direction = ""
     if thor_y < light_y:
         direction, thor_y = "S", thor_y + 1
@@ -18,10 +26,10 @@ def next_move(light_x, light_y, thor_x, thor_y):
         direction, thor_x = direction + "E", thor_x + 1
     elif thor_x > light_x:
         direction, thor_x = direction + "W", thor_x - 1
-    return direction, thor_x, thor_y
+    return Move(direction, thor_x, thor_y)
 
 
-def main():
+def main() -> None:
     light_x, light_y, thor_x, thor_y = (int(i) for i in input().split())
     while True:
         try:
@@ -33,4 +41,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

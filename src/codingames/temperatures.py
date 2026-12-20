@@ -1,16 +1,16 @@
 """Temperatures: the reading closest to zero; on a tie, the positive one wins. No readings: 0."""
 
-import sys
+from collections.abc import Sequence
 
 
-def closest_to_zero(temperatures):
+def closest_to_zero(temperatures: Sequence[int]) -> int:
     if not temperatures:
         return 0
     # Sort key: distance to zero first, then prefer the positive value (-t is smaller for t > 0).
     return min(temperatures, key=lambda t: (abs(t), -t))
 
 
-def main():
+def main() -> None:
     int(input())  # n, implied by the next line
     try:
         line = input()
@@ -20,4 +20,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

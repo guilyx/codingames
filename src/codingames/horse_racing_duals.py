@@ -1,23 +1,25 @@
 """Horse-racing Duals: the smallest strength difference between any two horses.
 
 Sort, then the closest pair is always two neighbours: O(n log n).
+Self-contained (standard library only) so it pastes straight into CodinGame.
 """
 
-import sys
+from collections.abc import Iterable
 from itertools import pairwise
 
 
-def closest_strengths(strengths):
+def closest_strengths(strengths: Iterable[int]) -> int:
     """Smallest |a - b| over all pairs. Needs at least two horses."""
     ordered = sorted(strengths)
+    if len(ordered) < 2:
+        raise ValueError("need at least two horses")
     return min(b - a for a, b in pairwise(ordered))
 
 
-def main():
+def main() -> None:
     n = int(input())
-    strengths = [int(input()) for _ in range(n)]
-    print(closest_strengths(strengths))
+    print(closest_strengths(int(input()) for _ in range(n)))
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

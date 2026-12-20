@@ -5,21 +5,68 @@ on:
     branches: [master]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
+  python:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest
+
+  c:
+    name: C (gcc, sanitizers, cppcheck, clang-format)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Install
-        run: pip install pytest ruff
-      - name: Lint
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update -q && sudo apt-get install -y -q cppcheck clang-format
+      - name: Build (C17, warnings are errors)
+        run: gcc -std=c17 -Wall -Wextra -Werror -pedantic -O2 -o horse_racing_duals c/horse_racing_duals.c
+      - name: Unit test with AddressSanitizer + UndefinedBehaviorSanitizer
         run: |
-          ruff check .
-          ruff format --check .
-      - name: Compile C
-        run: gcc -std=c11 -Wall -Wextra -Werror -O2 -o horseracingduals horseracingduals.c
-      - name: Test
-        run: pytest -q
+          gcc -std=c17 -Wall -Wextra -Werror -pedantic -g -fsanitize=address,undefined \
+            -fno-sanitize-recover=all -DNO_MAIN -o test c/test_horse_racing_duals.c c/horse_racing_duals.c
+          ./test
+      - name: Statement example through stdin
+        run: test "$(printf '3\n5\n8\n9\n' | ./horse_racing_duals)" = "1"
+      - name: cppcheck
+        run: cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --std=c17 -q c/
+      - name: clang-format
+        run: clang-format --dry-run --Werror c/*.c
+
+  web:
+    name: Web visualiser
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build

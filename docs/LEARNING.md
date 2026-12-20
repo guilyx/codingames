@@ -6,11 +6,11 @@ Five easy [CodinGame](https://www.codingame.com) puzzles solved in January 2019 
 
 | Puzzle | Idea | Cost | Code |
 | :--- | :--- | :--- | :--- |
-| Horse-racing Duals | sort, then only neighbours can be closest | O(n log n) | [`horseracingduals.py`](../horseracingduals.py#L10-L13), [`.c`](../horseracingduals.c#L15-L25) |
-| Temperatures | one-pass min with a tie-break key | O(n) | [`temperature_ep1.py`](../temperature_ep1.py#L6-L10) |
-| The Descent | greedy: always shoot the tallest | O(8) per turn | [`thedescent.py`](../thedescent.py#L8-L10) |
-| Power of Thor 1 | greedy on a grid, Chebyshev distance | O(1) per turn | [`powerofthor_ep1.py`](../powerofthor_ep1.py#L10-L21) |
-| Mars Lander 1 | bang-bang (on/off) control | O(1) per turn | [`marslanding_ep1.py`](../marslanding_ep1.py#L11-L13) |
+| Horse-racing Duals | sort, then only neighbours can be closest | O(n log n) | [`horse_racing_duals.py`](../src/codingames/horse_racing_duals.py#L11-L16), [`.c`](../c/horse_racing_duals.c#L15-L25) |
+| Temperatures | one-pass min with a tie-break key | O(n) | [`temperatures.py`](../src/codingames/temperatures.py#L6-L10) |
+| The Descent | greedy: always shoot the tallest | O(8) per turn | [`the_descent.py`](../src/codingames/the_descent.py#L8-L12) |
+| Power of Thor 1 | greedy on a grid, Chebyshev distance | O(1) per turn | [`power_of_thor.py`](../src/codingames/power_of_thor.py#L18-L29) |
+| Mars Lander 1 | bang-bang (on/off) control | O(1) per turn | [`mars_lander.py`](../src/codingames/mars_lander.py#L9-L11) |
 
 ```mermaid
 flowchart LR
@@ -21,7 +21,7 @@ flowchart LR
   PURE --> C[threshold controller]
 ```
 
-Every script splits the puzzle's I/O loop (`main()`) from its logic (a pure function), so the logic is testable without a game referee. Tests: [`tests/test_puzzles.py`](../tests/test_puzzles.py).
+Every script splits the puzzle's I/O loop (`main()`) from its logic (a pure function), so the logic is testable without a game referee. Tests: [`tests/test_puzzles.py`](../tests/test_puzzles.py), with cases in [`tests/cases.json`](../tests/cases.json) shared with the web port. **See each one run, step by step: [the visualiser](https://guilyx.github.io/codingames/)** ([`web/src/puzzles/`](../web/src/puzzles)).
 
 ## Flashcards
 
@@ -40,7 +40,7 @@ Every script splits the puzzle's I/O loop (`main()`) from its logic (a pure func
 <details>
 <summary><b>Q:</b> In C, what's wrong with the classic comparator <code>return *(int*)a - *(int*)b;</code>?</summary>
 
-**A:** The subtraction can overflow for large values of opposite signs (e.g. `INT_MIN - 1`), which is undefined behaviour and can flip the sign. `cmp_int` in `horseracingduals.c` uses `(x > y) - (x < y)` instead. Here strengths are small, so it was latent, but it's a favourite review question.
+**A:** The subtraction can overflow for large values of opposite signs (e.g. `INT_MIN - 1`), which is undefined behaviour and can flip the sign. `cmp_int` in `c/horse_racing_duals.c` uses `(x > y) - (x < y)` instead. Here strengths are small, so it was latent, but it's a favourite review question.
 </details>
 
 <details>
@@ -112,7 +112,31 @@ Every script splits the puzzle's I/O loop (`main()`) from its logic (a pure func
 <details>
 <summary><b>Q:</b> How do you test a solution without the official test cases?</summary>
 
-**A:** Three layers, all in `tests/test_puzzles.py`: the statement's own example (e.g. horses `5 8 9` → 1), hand-made edge cases (ties, empty input, a far-away weakest horse), and a brute-force oracle on random inputs (`test_closest_strengths_matches_brute_force` compares with checking every pair).
+**A:** Three layers: the statement's own example (e.g. horses `5 8 9` → 1) and hand-made edge cases (ties, empty input, a far-away weakest horse), both in `tests/cases.json`; and a brute-force oracle on random inputs (`test_closest_strengths_matches_brute_force` lets Hypothesis generate the lists and compares with checking every pair).
+</details>
+
+<details>
+<summary><b>Q:</b> What is property-based testing, and which properties do these puzzles have?</summary>
+
+**A:** Instead of listing inputs, you state something that must hold for every input and let a tool (here Hypothesis) generate hundreds of cases, then shrink any failure to the smallest one. In `tests/test_puzzles.py`: the Temperatures answer is one of the readings and no reading is closer to 0; Thor's path length always equals the Chebyshev distance; the Descent target is always a tallest mountain.
+</details>
+
+<details>
+<summary><b>Q:</b> Why does CI build the C test with <code>-fsanitize=address,undefined</code>?</summary>
+
+**A:** AddressSanitizer catches out-of-bounds reads and writes and use-after-free; UndefinedBehaviorSanitizer catches things like signed overflow. Both make a bug crash loudly at the faulty line instead of returning a plausible wrong number. `c/test_horse_racing_duals.c` includes an `INT_MAX` / `INT_MIN + 1` case that a subtracting comparator would overflow on: UBSan would flag it.
+</details>
+
+<details>
+<summary><b>Q:</b> The web visualiser is TypeScript. How do you know it solves the puzzles the same way as the Python?</summary>
+
+**A:** Both test suites read the same `tests/cases.json`: pytest checks the Python, Vitest checks the port in `web/src/puzzles/`. Add a case once and both implementations must agree. The Descent and Mars Lander pages also need a model of the game around the solution (shot sizes, physics); those are labelled as simplified models, not CodinGame's referee.
+</details>
+
+<details>
+<summary><b>Q:</b> In the Mars Lander visualiser, why does the speed hover just under −40 m/s instead of settling?</summary>
+
+**A:** Bang-bang control plus a power that can only change by 1 per second (in the page's simplified model): by the time thrust reaches 4, the lander has fallen a bit faster; then it cuts thrust as soon as it's back above −40. Each correction overshoots a little, so it oscillates around the threshold. A PID controller would aim for a target speed smoothly.
 </details>
 
 ## Try it yourself
@@ -126,11 +150,14 @@ Every script splits the puzzle's I/O loop (`main()`) from its logic (a pure func
 3. **Temperatures with a heap.** Return the k readings closest to zero.
    <details><summary>Hint</summary>`heapq.nsmallest(k, temps, key=lambda t: (abs(t), -t))`: O(n log k).</details>
 
-4. **Mars Lander with less fuel.** Write a small simulation (gravity ≈ 3.711 m/s² on Mars) and try thresholds other than −40 m/s. Does landing still stay under 40 m/s?
+4. **Mars Lander with less fuel.** Start from the simplified model `simulateMars` in `web/src/puzzles/mars.ts` and try thresholds other than −40 m/s. Does landing still stay under 40 m/s?
    <details><summary>Hint</summary>Thrust power in the game can't jump from 0 to 4 in one turn, so model the ramp. Check the puzzle statement for the exact rules before trusting your sim.</details>
 
 5. **Port another one to C.** Temperatures is a good candidate: the tie-break is a nice exercise without tuples.
    <details><summary>Hint</summary>Track `best`; replace it when `abs(t) < abs(best)` or `abs(t) == abs(best) && t > best`.</details>
+
+6. **Visualise your own idea.** Add a step trace for exercise 1 (counting sort) next to `traceHorses` in `web/src/puzzles/horse.ts` and draw it.
+   <details><summary>Hint</summary>Each step is just data plus a `text`; the view turns it into SVG. Add a case to `tests/cases.json` so both Python and TypeScript check it.</details>
 
 ## Go deeper
 
